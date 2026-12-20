@@ -1,74 +1,293 @@
-%PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
+%PDF-1.3
+%âãÏÓ
 1 0 obj
 <<
-/F1 2 0 R /F2 3 0 R
+/PageMode /UseNone
+/Pages 2 0 R
+/Type /Catalog
 >>
 endobj
 2 0 obj
 <<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+/Count 1
+/Kids [ 3 0 R ]
+/Type /Pages
 >>
 endobj
 3 0 obj
 <<
-/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+/Contents 4 0 R
+/MediaBox [ 0 0 612 792 ]
+/Parent 2 0 R
+/Resources <<
+/Font 5 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 4 0 obj
 <<
-/Contents 8 0 R /MediaBox [ 0 0 612 792 ] /Parent 7 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
-
->> 
-  /Type /Page
+/Length 3311
 >>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.086275 .396078 .419608 RG
+n 48 42 m 564 42 l S
+BT /F1 8 Tf 9.6 TL ET
+.290196 .380392 .447059 rg
+BT 1 0 0 1 48 29 Tm (Solanum client demo | Synthetic project records | Snapshot: 5 October 2026) Tj T* ET
+BT 1 0 0 1 538.648 29 Tm (Page 1) Tj T* ET
+Q
+q
+1 0 0 1 54 734 cm
+q
+.086275 .396078 .419608 rg
+BT 1 0 0 1 0 3 Tm /F2 9 Tf 12 TL (SYNTHETIC DEMONSTRATION RECORD) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 700 cm
+q
+.062745 .172549 .27451 rg
+BT 1 0 0 1 0 1 Tm /F2 21 Tf 22 TL 57.75 0 Td (Request for Information RD-LAB-RFI01) Tj T* -57.75 0 Td ET
+Q
+Q
+q
+1 0 0 1 54 670 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F2 14 Tf 18 TL (Solanum Demo - Science Lab) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 649 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Project code: RD-LAB | e-Builder project ID: e17c6344-85fb-4e9d-b8cb-7ccbd2c8678b) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 632 cm
+Q
+q
+1 0 0 1 54 450 cm
+q
+.890196 .941176 .94902 rg
+n 0 182 453.6 -26 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 160 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (RFI field) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 160 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Recorded value) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 134 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Subject) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 134 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Exhaust fan commissioning sequence) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 108 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Contract number) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 108 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (RD-LAB-C01) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 82 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Recorded status) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 82 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Closed) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 56 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Submitted) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 56 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (10 September 2026) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 30 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Designer response) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 30 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (14 September 2026) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 4 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (Related approved change) Tj T* ET
+Q
+Q
+q
+1 0 0 1 173.6 4 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 5 Tm /F1 10 Tf 15 TL (RD-LAB-CO01) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.701961 .784314 .831373 RG
+.4 w
+n 0 182 m 453.6 182 l S
+n 0 0 m 453.6 0 l S
+n 0 0 m 0 182 l S
+n 453.6 0 m 453.6 182 l S
+n 0 156 m 453.6 156 l S
+n 0 130 m 453.6 130 l S
+n 0 104 m 453.6 104 l S
+n 0 78 m 453.6 78 l S
+n 0 52 m 453.6 52 l S
+n 0 26 m 453.6 26 l S
+n 165.6 0 m 165.6 182 l S
+Q
+Q
+Q
+q
+1 0 0 1 54 435 cm
+Q
+q
+1 0 0 1 54 405 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F2 14 Tf 18 TL (Designer response) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 369 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 20 Tm /F1 10 Tf 15 TL (Test the exhaust fan controls before the witnessed integrated sequence. The test record was accepted and the) Tj T* (RFI was Closed on 25 September 2026.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 339 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F2 14 Tf 18 TL (Commercial treatment) Tj T* ET
+Q
+Q
+q
+1 0 0 1 54 303 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 20 Tm /F1 10 Tf 15 TL (Cost and time are recorded separately in RD-LAB-CO01. A designer response does not itself establish a) Tj T* (commercial approval or change the workflow status.) Tj T* ET
+Q
+Q
+ 
+
+endstream
 endobj
 5 0 obj
 <<
-/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+/F1 6 0 R
+/F2 7 0 R
 >>
 endobj
 6 0 obj
 <<
-/Author (Relay Demo Dataset) /CreationDate (D:20261004193055+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261004193055+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (Request for Information RD-LAB-RFI01) /Trapped /False
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
 >>
 endobj
 7 0 obj
 <<
-/Count 1 /Kids [ 4 0 R ] /Type /Pages
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
 >>
 endobj
 8 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1246
+/Author (Solanum Demo Dataset)
+/CreationDate (D\07220261004193055\05300\04700\047)
+/Creator (\050unspecified\051)
+/Keywords ()
+/ModDate (D\07220261004193055\05300\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (\050unspecified\051)
+/Title (Request for Information RD\055LAB\055RFI01)
+/Trapped (\057False)
 >>
-stream
-GatU2a`?,q&A@B[qO"(9$oW";foeIm.?B`b]Z^s3+c.6m$44]3WdO_$\7gdoa%X#p5p4hKp$2cUJ`%WP5GJYF/qhRF'I\TQ%91s]_?ZH_UMhBHpb).XY^,.>cNdZN>kkPuA!DW85qpBqEJ7PkYT1':Ht+S/h:@V2!eTm7'qauGTbZMu-\-5I?D&kh1rfY'1\e1NWI07F9iS8=<`oGf@/5uOXjTcD]<ZZZObQb&72]1h=Y=pK[a6tk^c^&a8sR0tF$E"d"Q:^qi<73[^?luX^;u98H?/X.qL(=R^uGJblI"VH$Nf+NrHup6W9%PZKFc7U*lC4?iG8pdl/2*QA[o5ZBCeVq9ZQbDj:(u"T9'O)i<A4>O#\Bag\dd1_:&mc;1m20I)iRU3IrkBl@.Kg9#J4g@@#qd-?W5IYaAN'[s-E_IRXff==5b.,NjA)3E#<OEY0<..V^R5>)O`?',+FTQ4ZSH;Xbf1I4DbjE"A&Z!+?A$)T\n/^9j:@'sY>arPN_Sf%iM]@n`%<Q"H4!:t1D./qi=Jl]ibq&6gYL>$5/GX^W(AY35O8jNK<jfG.-t4hn+M5Z$arhZ70*OkcK")'7mA0c"gbZXNgsbgR6WfV(8d(a#^2)i!\D@%^r!W&/tR/*\!A_i33dWFGWTe%L&B!NC;)ocEGBrQ<(G/`K,k:]K1l]r;L0A):a!;H6g=8\Tbue.&9iT/5+0hMjKIEa;;]_L.takBb=N+V8L)NsY1sn$CmWF/>_i=)W%"JhTrX9"ggj52JJUng@);m]kLX*b$(</CdLrm)go%adis@XGNs?9ocYT<UG[VH9E>h+,402]Dc@`#1T$N!)S')4)D^iE=m&!^3Rna+[Bo$c`\\p?hjXXZ9?['.G14F3'(sSS8s[[&I/Q7k<jUAg'2EFB%4q<lu&/[m?*T2h=GFN;bXF55->Fnr8]t)g877XpMo$Vj##2$j0IE^Nhi3j-9FQ"%["=tbHY2m*5DK#bmEfC]B4q@r]/og1Dpe7gH,BhE]!ka1[*cP#jSLnA&BnH$<@M3+&tOT:3<Wglnjgb>&DDC5J)qo6\n7>Z.08Rn16)O;.ODEdl<DJNK/F8Z'kbhlN/'.Quc,#G-@sZf@B1rNq'8MAX(7MFK)(]E-CXQ+aeg3irV*:rCo$N'#c@32h9UR,?t"r'#I6%fl2j:r'dP-/lW""TcqgK9%SUQb#Om0>EB(5USCUZX2"lKX\H9<_H)p$Y1)C@]mhYGL!fp/2%T*~>endstream
 endobj
 xref
 0 9
 0000000000 65535 f 
-0000000061 00000 n 
-0000000102 00000 n 
-0000000209 00000 n 
-0000000321 00000 n 
-0000000514 00000 n 
-0000000582 00000 n 
-0000000890 00000 n 
-0000000949 00000 n 
+0000000015 00000 n 
+0000000083 00000 n 
+0000000142 00000 n 
+0000000331 00000 n 
+0000003694 00000 n 
+0000003735 00000 n 
+0000003842 00000 n 
+0000003954 00000 n 
 trailer
 <<
-/ID 
-[<fa4c15a05c7a1e6d39e2477a5f696ff8><fa4c15a05c7a1e6d39e2477a5f696ff8>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 6 0 R
-/Root 5 0 R
 /Size 9
+/Root 1 0 R
+/Info 8 0 R
+/ID [ <fa4c15a05c7a1e6d39e2477a5f696ff8> <fa4c15a05c7a1e6d39e2477a5f696ff8> ]
 >>
 startxref
-2286
+4311
 %%EOF

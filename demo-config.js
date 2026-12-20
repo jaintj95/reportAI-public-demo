@@ -1,6 +1,6 @@
-/* Relay demo settings. Edit the values between the quotes; keep the commas.
+/* Solanum demo settings. Edit the values between the quotes; keep the commas.
    The reply is shown for any question this demo has no recording for. */
-window.RELAY_DEMO_CONFIG = {
+window.SOLANUM_DEMO_CONFIG = {
   // Your full name; it replaces {name} in the reply.
   name: "Tejas Jain",
   // Replaces {firstName}; leave "" to use the first word of name.

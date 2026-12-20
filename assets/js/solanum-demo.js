@@ -1,18 +1,18 @@
-/* Relay demo: the release's own front-end scripts (two patched for static hosting) plus a small controller that stands in for the Gradio runtime. */
-/* Relay demo controller.
+/* Solanum demo: the release's own front-end scripts (two patched for static hosting) plus a small controller that stands in for the Gradio runtime. */
+/* Solanum demo controller.
  *
  * Stands in for Gradio's runtime on a static page. The markup and styles were
- * captured from the real Relay app; every answer is played back from a
+ * captured from the real Solanum app; every answer is played back from a
  * recording. Nothing here contacts a server: chart and source-preview data,
  * PDF page images and original files ship with the page.
  */
-(function relayDemoController() {
+(function solanumDemoController() {
     'use strict';
-    const D = window.RELAY_DEMO;
+    const D = window.SOLANUM_DEMO;
     const doc = document;
     const $ = (selector, root = doc) => root.querySelector(selector);
     const $$ = (selector, root = doc) => [...root.querySelectorAll(selector)];
-    const KEY = 'relay.demo.chat.v1';
+    const KEY = 'solanum.demo.chat.v1';
     const store = {
         get() { try { return window.sessionStorage.getItem(KEY); } catch (_) { return null; } },
         set(value) { try { window.sessionStorage.setItem(KEY, value); } catch (_) { /* storage unavailable */ } },
@@ -31,20 +31,20 @@
     };
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-    /* ---------- Recorded data served to Relay's own scripts ---------- */
+    /* ---------- Recorded data served to Solanum's own scripts ---------- */
     const recordId = token => token.slice(0, 32);
     const jsonResponse = (value, status = 200) => Promise.resolve(new Response(JSON.stringify(value), {
         status, headers: {'Content-Type': 'application/json'}}));
     const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
-    window.fetch = function relayDemoFetch(input, init) {
+    window.fetch = function solanumDemoFetch(input, init) {
         const url = typeof input === 'string' ? input : (input && input.url) || '';
         const path = url.split('#')[0].split('?')[0];
-        let match = /relay\/charts\/([A-Za-z0-9_-]{43})\/data$/.exec(path);
+        let match = /solanum\/charts\/([A-Za-z0-9_-]{43})\/data$/.exec(path);
         if (match) {
             const chart = D.charts[recordId(match[1])];
             return chart ? jsonResponse(chart) : jsonResponse({error: 'This chart link has expired or is unavailable. Ask for the report again.'}, 410);
         }
-        match = /^(.*relay\/documents\/([A-Za-z0-9_-]{43}))\/data$/.exec(path);
+        match = /^(.*solanum\/documents\/([A-Za-z0-9_-]{43}))\/data$/.exec(path);
         if (match) {
             const preview = D.previews[recordId(match[2])];
             if (!preview) return jsonResponse({error: 'This source link has expired or is unavailable. Ask the question again to get a new link.'}, 410);
@@ -57,17 +57,17 @@
             }
             return jsonResponse(data);
         }
-        if (/relay\/(?:session|feedback|activity)/.test(path)) return jsonResponse({}, 404);
+        if (/solanum\/(?:session|feedback|activity)/.test(path)) return jsonResponse({}, 404);
         return nativeFetch ? nativeFetch(input, init) : Promise.reject(new Error('Network unavailable'));
     };
     const blobs = new Map();
     function fileFor(base) {
-        const match = /relay\/documents\/([A-Za-z0-9_-]{43})/.exec(base || '');
+        const match = /solanum\/documents\/([A-Za-z0-9_-]{43})/.exec(base || '');
         const preview = match && D.previews[recordId(match[1])];
         return preview ? {preview, file: D.files[preview.file]} : {};
     }
     // Used by the patched copy of document-preview.js.
-    window.relayDemo = {
+    window.solanumDemo = {
         pageImage(pageURL, number) {
             const {preview} = fileFor(pageURL);
             return preview && preview.pages ? preview.pages[number] || null : null;
@@ -86,7 +86,7 @@
                         anchor.href = file.href;  // the viewer blocks downloads; open the file instead
                     } else {
                         const note = doc.createElement('span');
-                        note.className = 'relay-demo-note';
+                        note.className = 'solanum-demo-note';
                         note.textContent = 'Download isn’t available in this demo.';
                         anchor.replaceWith(note);
                     }
@@ -111,23 +111,23 @@
     /* ---------- Sign-in, activity and feedback endpoints, kept in this tab ---------- */
     let chat = {v: 1, items: [], conv: null, next: null, feedback: {}};
     const save = () => store.set(JSON.stringify(chat));
-    window.relayGetSession = () => Promise.resolve({
+    window.solanumGetSession = () => Promise.resolve({
         display_name: 'Demo visitor', feedback_categories: D.feedbackCategories, feedback_max_details: 4000});
-    window.relayPost = async (path, data) => {
-        if (path === '/relay/feedback') {
+    window.solanumPost = async (path, data) => {
+        if (path === '/solanum/feedback') {
             await wait(250);
             chat.feedback[data.turn_id] = data.rating;
             save();
             return {ok: true, rating: data.rating, feedback_id: data.feedback_id};
         }
-        if (path === '/relay/feedback/status') {
+        if (path === '/solanum/feedback/status') {
             const result = {};
             for (const id of data.turn_ids || []) if (chat.feedback[id]) result[id] = {rating: chat.feedback[id]};
             return result;
         }
         return {};
     };
-    window.relayRecordVisible = () => Promise.resolve();
+    window.solanumRecordVisible = () => Promise.resolve();
 
     /* ---------- Theme (the app opens in light mode; the header button switches it) ---------- */
     window.pmisDark = false;
@@ -312,8 +312,8 @@
         if (byUser && run && run.row === group.closest('.message-row')) run.toggled = !open;
     }
     const instance = (html, uid) => html.split('__TURNID__').join(uid)
-        .replace(/(relay\/(?:charts|documents)\/[0-9a-f]{32})0{11}/g, (_, path) => path + uid.slice(0, 11));
-    const restoredHTML = html => html.split(' relay-chart-auto').join('').split(' relay-preview-auto').join('');
+        .replace(/(solanum\/(?:charts|documents)\/[0-9a-f]{32})0{11}/g, (_, path) => path + uid.slice(0, 11));
+    const restoredHTML = html => html.split(' solanum-chart-auto').join('').split(' solanum-preview-auto').join('');
     function userRow(item) {
         const turn = item.id && D.turns[item.id];
         if (turn && (!item.user || item.user === turn.question)) return turn.userRow;
@@ -328,7 +328,7 @@
         showSampleQuestions: true,
     };
     function config() {  // a missing file or field falls back to the defaults
-        const given = window.RELAY_DEMO_CONFIG && typeof window.RELAY_DEMO_CONFIG === 'object' ? window.RELAY_DEMO_CONFIG : {};
+        const given = window.SOLANUM_DEMO_CONFIG && typeof window.SOLANUM_DEMO_CONFIG === 'object' ? window.SOLANUM_DEMO_CONFIG : {};
         const text = key => (typeof given[key] === 'string' ? given[key] : DEFAULTS[key]).trim();
         const name = text('name') || DEFAULTS.name;
         return {
@@ -404,7 +404,7 @@
 
     /* ---------- Playback ---------- */
     let run = null;
-    const settled = () => setTimeout(() => doc.dispatchEvent(new Event('relay-answer-settled')), 0);
+    const settled = () => setTimeout(() => doc.dispatchEvent(new Event('solanum-answer-settled')), 0);
     function setRunning(on) {
         const current = $('#composer .submit-button, #composer .stop-button');
         if (current) current.replaceWith(element(on ? D.ui.stopButton : D.ui.submitButton));
@@ -492,7 +492,7 @@
     function newChat() {
         const wasRunning = Boolean(run);
         if (run) { run.timers.forEach(clearTimeout); run = null; }
-        doc.dispatchEvent(new Event('relay-clear-chat'));
+        doc.dispatchEvent(new Event('solanum-clear-chat'));
         chat = {v: 1, items: [], conv: null, next: null, feedback: chat.feedback};
         store.clear();
         welcome();
@@ -584,10 +584,10 @@
     };
 })();
 
-(function relayDemoStart() {
+(function solanumDemoStart() {
 (() => {
-    if (window.relayFeedbackInstalled) return;
-    window.relayFeedbackInstalled = true;
+    if (window.solanumFeedbackInstalled) return;
+    window.solanumFeedbackInstalled = true;
     const node = (tag, text, cls) => {
         const element = document.createElement(tag);
         if (text !== undefined) element.textContent = text;
@@ -595,17 +595,17 @@
         return element;
     };
     let dialog, opener, mountTimer;
-    const status = node('div', '', 'relay-feedback-toast');
+    const status = node('div', '', 'solanum-feedback-toast');
     status.setAttribute('role', 'status');
     document.body.append(status);
     const announce = text => {
         status.textContent = text;
-        clearTimeout(window.relayFeedbackToastTimer);
-        window.relayFeedbackToastTimer = setTimeout(() => { status.textContent = ''; }, 5000);
+        clearTimeout(window.solanumFeedbackToastTimer);
+        window.solanumFeedbackToastTimer = setTimeout(() => { status.textContent = ''; }, 5000);
     };
     const markSubmitted = (turn, rating) => {
-        document.querySelectorAll(`.relay-feedback-row[data-relay-turn="${turn}"]`).forEach(row => {
-            row.querySelector('.relay-feedback-saved').textContent = 'Feedback sent';
+        document.querySelectorAll(`.solanum-feedback-row[data-solanum-turn="${turn}"]`).forEach(row => {
+            row.querySelector('.solanum-feedback-saved').textContent = 'Feedback sent';
             row.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.rating === rating)));
         });
     };
@@ -615,34 +615,34 @@
     };
     async function open(button) {
         close(); opener = button;
-        const turn = button.closest('.relay-feedback-row').dataset.relayTurn;
+        const turn = button.closest('.solanum-feedback-row').dataset.solanumTurn;
         const rating = button.dataset.rating;
         const feedbackId = crypto.randomUUID().replaceAll('-', '');
-        dialog = node('dialog', undefined, 'relay-feedback-dialog');
+        dialog = node('dialog', undefined, 'solanum-feedback-dialog');
         const current = dialog;
-        const header = node('div', undefined, 'relay-feedback-heading');
+        const header = node('div', undefined, 'solanum-feedback-heading');
         const title = node('h2', rating === 'up' ? 'What was helpful?' : 'What could be better?');
-        title.id = 'relay-feedback-title'; dialog.setAttribute('aria-labelledby', title.id);
-        const exit = node('button', '×', 'relay-feedback-close');
+        title.id = 'solanum-feedback-title'; dialog.setAttribute('aria-labelledby', title.id);
+        const exit = node('button', '×', 'solanum-feedback-close');
         exit.type = 'button'; exit.setAttribute('aria-label', 'Close feedback');
         exit.addEventListener('click', close); header.append(title, exit);
         const form = node('form');
-        const intro = node('p', 'Your feedback helps us improve Relay. You can cancel without submitting.', 'relay-feedback-intro');
+        const intro = node('p', 'Your feedback helps us improve Solanum. You can cancel without submitting.', 'solanum-feedback-intro');
         const categoryLabel = node('label', 'Feedback type (required)');
-        categoryLabel.htmlFor = 'relay-feedback-category';
+        categoryLabel.htmlFor = 'solanum-feedback-category';
         const category = node('select'); category.id = categoryLabel.htmlFor; category.required = true;
         const placeholder = node('option', 'Choose a type');
         placeholder.value = ''; placeholder.disabled = true; placeholder.selected = true; category.append(placeholder);
-        const detailLabel = node('label', 'Details (required)'); detailLabel.htmlFor = 'relay-feedback-details';
+        const detailLabel = node('label', 'Details (required)'); detailLabel.htmlFor = 'solanum-feedback-details';
         const details = node('textarea'); details.id = detailLabel.htmlFor; details.required = true; details.rows = 4;
         details.placeholder = rating === 'up' ? 'Tell us what worked well…' : 'Describe the issue or what you expected…';
         details.maxLength = 4000;
-        const hint = node('p', 'Up to 4,000 characters. Feedback is saved with this response and your account.', 'relay-feedback-hint');
-        hint.id = 'relay-feedback-hint'; details.setAttribute('aria-describedby', hint.id);
-        const error = node('p', '', 'relay-feedback-error'); error.setAttribute('role', 'alert');
-        const actions = node('div', undefined, 'relay-feedback-actions');
-        const cancel = node('button', 'Cancel', 'relay-feedback-cancel'); cancel.type = 'button'; cancel.addEventListener('click', close);
-        const submit = node('button', 'Submit feedback', 'relay-feedback-submit'); submit.type = 'submit'; submit.disabled = true;
+        const hint = node('p', 'Up to 4,000 characters. Feedback is saved with this response and your account.', 'solanum-feedback-hint');
+        hint.id = 'solanum-feedback-hint'; details.setAttribute('aria-describedby', hint.id);
+        const error = node('p', '', 'solanum-feedback-error'); error.setAttribute('role', 'alert');
+        const actions = node('div', undefined, 'solanum-feedback-actions');
+        const cancel = node('button', 'Cancel', 'solanum-feedback-cancel'); cancel.type = 'button'; cancel.addEventListener('click', close);
+        const submit = node('button', 'Submit feedback', 'solanum-feedback-submit'); submit.type = 'submit'; submit.disabled = true;
         actions.append(cancel, submit);
         form.append(intro, categoryLabel, category, detailLabel, details, hint, error, actions);
         dialog.append(header, form);
@@ -665,7 +665,7 @@
         document.body.append(dialog); dialog.showModal(); category.focus();
         details.addEventListener('input', () => details.setCustomValidity(''));
         try {
-            const identity = await window.relayGetSession();
+            const identity = await window.solanumGetSession();
             for (const [value, label] of Object.entries(identity.feedback_categories)) {
                 const option = node('option', label); option.value = value; category.append(option);
             }
@@ -678,7 +678,7 @@
             if (!form.reportValidity()) return;
             sending = true; submit.disabled = true; submit.textContent = 'Submitting…'; error.textContent = '';
             try {
-                await window.relayPost('/relay/feedback', {turn_id: turn, feedback_id: feedbackId, rating,
+                await window.solanumPost('/solanum/feedback', {turn_id: turn, feedback_id: feedbackId, rating,
                     category: category.value, details: details.value});
                 markSubmitted(turn, rating); if (dialog === current) close();
                 announce('Thank you. Your feedback was saved.');
@@ -690,16 +690,16 @@
     }
     const mount = () => {
         const added = [];
-        document.querySelectorAll('#chat .bot-row .relay-response-marker').forEach(marker => {
+        document.querySelectorAll('#chat .bot-row .solanum-response-marker').forEach(marker => {
             // Gradio strips data attributes from answer HTML, but keeps classes.
-            const turn = [...marker.classList].find(name => name.startsWith('relay-turn-'))?.slice(11);
+            const turn = [...marker.classList].find(name => name.startsWith('solanum-turn-'))?.slice(11);
             if (!/^[a-f0-9]{32}$/.test(turn) || marker.dataset.feedbackMounted) return;
             marker.dataset.feedbackMounted = 'true';
-            marker.dataset.relayTurn = turn;
-            const row = node('div', undefined, 'relay-feedback-row'); row.dataset.relayTurn = turn;
+            marker.dataset.solanumTurn = turn;
+            const row = node('div', undefined, 'solanum-feedback-row'); row.dataset.solanumTurn = turn;
             row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Feedback on this response');
             for (const [rating, label] of [['up', 'Helpful'], ['down', 'Not helpful']]) {
-                const button = node('button', undefined, 'relay-feedback-vote');
+                const button = node('button', undefined, 'solanum-feedback-vote');
                 button.type = 'button'; button.dataset.rating = rating; button.title = label;
                 button.setAttribute('aria-label', label); button.setAttribute('aria-pressed', 'false');
                 const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -712,12 +712,12 @@
                 }
                 button.append(icon); button.addEventListener('click', () => open(button)); row.append(button);
             }
-            row.append(node('span', '', 'relay-feedback-saved')); marker.after(row); added.push(turn);
+            row.append(node('span', '', 'solanum-feedback-saved')); marker.after(row); added.push(turn);
         });
         if (added.length) {
-            window.relayRecordVisible?.();
+            window.solanumRecordVisible?.();
             for (let i = 0; i < added.length; i += 100)
-                window.relayPost('/relay/feedback/status', {turn_ids: added.slice(i, i + 100)})
+                window.solanumPost('/solanum/feedback/status', {turn_ids: added.slice(i, i + 100)})
                     .then(values => Object.entries(values).forEach(([turn, value]) => markSubmitted(turn, value.rating))).catch(() => {});
         }
     };
@@ -728,8 +728,8 @@
 }
 )();
 (() => {
-    if (window.relayTablesStarted) return;
-    window.relayTablesStarted = true;
+    if (window.solanumTablesStarted) return;
+    window.solanumTablesStarted = true;
     const tables = new Map();
     let frame = 0, nextId = 0;
     const update = (table, hint) => {
@@ -758,12 +758,12 @@
                 tables.delete(table);
             }
         }
-        for (const table of document.querySelectorAll("#chat .bot-row .prose table, #chat .relay-source-layout")) {
+        for (const table of document.querySelectorAll("#chat .bot-row .prose table, #chat .solanum-source-layout")) {
             if (!tables.has(table)) {
                 const hint = document.createElement("p");
                 const isTable = table.matches("table");
-                hint.className = isTable ? "relay-table-hint" : "relay-source-hint";
-                hint.id = `relay-table-hint-${++nextId}`;
+                hint.className = isTable ? "solanum-table-hint" : "solanum-source-hint";
+                hint.id = `solanum-table-hint-${++nextId}`;
                 hint.textContent = isTable ? "Scroll horizontally to see all columns."
                     : "Scroll horizontally to read the source columns.";
                 hint.hidden = true;
@@ -782,11 +782,11 @@
     sync();
 }
 )();
-(function relayArtifactCanvas() {
-    if (window.relayCanvas) return;
+(function solanumArtifactCanvas() {
+    if (window.solanumCanvas) return;
     let current;
-    const workspace = document.querySelector('#relay-workspace');
-    const mount = document.querySelector('#relay-canvas-mount');
+    const workspace = document.querySelector('#solanum-workspace');
+    const mount = document.querySelector('#solanum-canvas-mount');
     if (!workspace || !mount) return;
     const node = (tag, cls, text) => {
         const element = document.createElement(tag);
@@ -801,7 +801,7 @@
         previous.controller.abort();
         previous.panel.close();
         previous.panel.remove();
-        workspace.classList.remove('relay-canvas-split');
+        workspace.classList.remove('solanum-canvas-split');
         if (restoreFocus) {
             const target = previous.opener?.isConnected ? previous.opener : document.querySelector('#composer textarea');
             target?.focus({preventScroll: true});
@@ -813,33 +813,33 @@
         if (split === current.split) return;
         const focused = document.activeElement;
         current.panel.close();
-        workspace.classList.toggle('relay-canvas-split', split);
-        current.panel.classList.toggle('relay-canvas-docked', split);
+        workspace.classList.toggle('solanum-canvas-split', split);
+        current.panel.classList.toggle('solanum-canvas-docked', split);
         current.panel.setAttribute('aria-modal', String(!split));
         (split ? mount : document.body).append(current.panel);
         current.panel[split ? 'show' : 'showModal']();
         current.split = split;
         if (current.panel.contains(focused)) focused.focus({preventScroll: true});
     }
-    window.relayCanvas = {
+    window.solanumCanvas = {
         close,
         open({kind, title, label, opener}) {
             close(false);
             const controller = new AbortController();
-            const panel = node('dialog', 'relay-canvas');
+            const panel = node('dialog', 'solanum-canvas');
             panel.dataset.kind = kind;
             panel.setAttribute('aria-label', label);
-            const header = node('header', 'relay-canvas-header');
-            const identity = node('div', 'relay-canvas-identity');
-            identity.append(node('span', 'relay-canvas-kind', kind.charAt(0).toUpperCase() + kind.slice(1)));
-            const heading = node('strong', 'relay-canvas-title', title);
+            const header = node('header', 'solanum-canvas-header');
+            const identity = node('div', 'solanum-canvas-identity');
+            identity.append(node('span', 'solanum-canvas-kind', kind.charAt(0).toUpperCase() + kind.slice(1)));
+            const heading = node('strong', 'solanum-canvas-title', title);
             identity.append(heading);
-            const button = node('button', 'relay-canvas-close', 'Close');
+            const button = node('button', 'solanum-canvas-close', 'Close');
             button.type = 'button';
             button.addEventListener('click', () => close());
             header.append(identity, button);
-            const toolbar = node('div', 'relay-document-toolbar');
-            const content = node('div', 'relay-canvas-content');
+            const toolbar = node('div', 'solanum-document-toolbar');
+            const content = node('div', 'solanum-canvas-content');
             panel.append(header, toolbar, content);
             panel.addEventListener('cancel', event => { event.preventDefault(); close(); });
             current = {panel, controller, opener};
@@ -860,12 +860,12 @@
     document.addEventListener('click', event => {
         if (event.target.closest?.('#new-chat, a[href="logout"]')) close(false);
     }, true);
-    document.addEventListener('relay-clear-chat', () => close(false));
+    document.addEventListener('solanum-clear-chat', () => close(false));
 }
 )();
-(function relayDocumentPreview() {
-    if (window.relayDocumentPreviewInstalled || !window.relayCanvas) return;
-    window.relayDocumentPreviewInstalled = true;
+(function solanumDocumentPreview() {
+    if (window.solanumDocumentPreviewInstalled || !window.solanumCanvas) return;
+    window.solanumDocumentPreviewInstalled = true;
     const node = (tag, text, cls) => {
         const element = document.createElement(tag);
         if (text !== undefined) element.textContent = text;
@@ -895,15 +895,15 @@
         }
     }
     function sourceText(data) {
-        const body = node('div', undefined, 'relay-document-text');
-        body.id = 'relay-document-text';
-        body.append(node('p', data.description, 'relay-document-note'),
-            node('p', data.expiry, 'relay-document-note'));
-        if (data.partial) body.append(node('p', 'Partial extraction: some source text may be missing or unreadable.', 'relay-document-warning'));
+        const body = node('div', undefined, 'solanum-document-text');
+        body.id = 'solanum-document-text';
+        body.append(node('p', data.description, 'solanum-document-note'),
+            node('p', data.expiry, 'solanum-document-note'));
+        if (data.partial) body.append(node('p', 'Partial extraction: some source text may be missing or unreadable.', 'solanum-document-warning'));
         for (const block of data.blocks) {
-            const section = node('section', undefined, 'relay-document-block');
-            section.append(node('p', block.location, 'relay-document-location'));
-            const text = node('pre', undefined, block.spatial ? 'relay-document-spatial' : '');
+            const section = node('section', undefined, 'solanum-document-block');
+            section.append(node('p', block.location, 'solanum-document-location'));
+            const text = node('pre', undefined, block.spatial ? 'solanum-document-spatial' : '');
             if (block.spatial) {
                 text.tabIndex = 0;
                 text.setAttribute('aria-label', 'Source text; scroll horizontally for wide columns');
@@ -925,13 +925,13 @@
         if (doc?.format !== 'pdf' || doc.page_url !== base + '/page' ||
             !Number.isInteger(doc.page_count) || doc.page_count < 1 || doc.page_count > 500 ||
             !Number.isInteger(doc.initial_page) || doc.initial_page < 1 || doc.initial_page > doc.page_count) return false;
-        const pdf = node('div', undefined, 'relay-document-pdf');
-        pdf.id = 'relay-document-pdf';
-        const controls = node('div', undefined, 'relay-document-page-controls');
-        const stage = node('div', undefined, 'relay-document-page-stage');
+        const pdf = node('div', undefined, 'solanum-document-pdf');
+        pdf.id = 'solanum-document-pdf';
+        const controls = node('div', undefined, 'solanum-document-page-controls');
+        const stage = node('div', undefined, 'solanum-document-page-stage');
         stage.tabIndex = 0;
         stage.setAttribute('aria-label', 'PDF page; scroll to see the whole page');
-        const status = node('p', '', 'relay-document-status');
+        const status = node('p', '', 'solanum-document-status');
         status.setAttribute('role', 'status');
         let number = doc.initial_page, controller, blobURL, zoomed = false;
         const input = node('input');
@@ -954,8 +954,8 @@
             if (event.key === 'Enter') { event.preventDefault(); load(Number(input.value)); }
         });
         controls.append(previous, label, next, cited, zoom);
-        pdf.append(controls, node('p', 'Original PDF pages. See Source text for the highlighted quotation.', 'relay-document-note'), stage);
-        if (doc.truncated) controls.after(node('p', 'Preview is limited to the first 500 pages. Download the original to see the rest.', 'relay-document-warning'));
+        pdf.append(controls, node('p', 'Original PDF pages. See Source text for the highlighted quotation.', 'solanum-document-note'), stage);
+        if (doc.truncated) controls.after(node('p', 'Preview is limited to the first 500 pages. Download the original to see the rest.', 'solanum-document-warning'));
         const clearImage = () => { if (blobURL) URL.revokeObjectURL(blobURL); blobURL = null; };
         view.signal.addEventListener('abort', () => { controller?.abort(); clearImage(); }, {once: true});
         async function load(wanted) {
@@ -970,7 +970,7 @@
             previous.disabled = number === 1; next.disabled = number === doc.page_count;
             status.textContent = 'Loading page ' + number + '…';
             stage.replaceChildren(status);
-            const direct = window.relayDemo?.pageImage?.(doc.page_url, number);  // demo: a bundled page image
+            const direct = window.solanumDemo?.pageImage?.(doc.page_url, number);  // demo: a bundled page image
             if (direct) {
                 const image = node('img');
                 image.alt = data.filename + ', page ' + number;
@@ -1008,7 +1008,7 @@
                 if (!signal.aborted) status.textContent = 'The PDF page could not be loaded. Use Source text or download the original.';
             }
         }
-        const tabs = node('div', undefined, 'relay-document-tabs');
+        const tabs = node('div', undefined, 'solanum-document-tabs');
         tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Document view');
         const original = button('PDF pages', () => select(true));
         const extracted = button('Source text', () => select(false));
@@ -1026,10 +1026,10 @@
     }
     async function open(anchor) {
         const url = new URL(anchor.href, location.href);
-        if (url.origin !== location.origin || !/(?:^|\/)relay\/documents\/[A-Za-z0-9_-]{43}\/preview$/.test(url.pathname)) return;
-        const view = window.relayCanvas.open({kind: 'document', title: 'Source preview', label: 'Document source preview', opener: anchor});
+        if (url.origin !== location.origin || !/(?:^|\/)solanum\/documents\/[A-Za-z0-9_-]{43}\/preview$/.test(url.pathname)) return;
+        const view = window.solanumCanvas.open({kind: 'document', title: 'Source preview', label: 'Document source preview', opener: anchor});
         const {signal, content, toolbar} = view;
-        const status = node('p', 'Opening the verified source…', 'relay-document-status');
+        const status = node('p', 'Opening the verified source…', 'solanum-document-status');
         status.setAttribute('role', 'status');
         content.append(status);
         try {
@@ -1039,12 +1039,12 @@
             signal.throwIfAborted();
             if (!response.ok) { status.textContent = data.error || 'The source preview is unavailable. Reopen it to try again.'; return; }
             view.setTitle(data.filename);
-            toolbar.append(node('p', data.location, 'relay-document-position'));
-            const actions = node('nav', undefined, 'relay-document-actions');
+            toolbar.append(node('p', data.location, 'solanum-document-position'));
+            const actions = node('nav', undefined, 'solanum-document-actions');
             if (data.download === base + '/download') actions.append(link('Download original', data.download));
             if (typeof data.original === 'string' && new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/original#page=[1-9][0-9]*$').test(data.original))
                 actions.append(link('Open original PDF at cited page', data.original));
-            window.relayDemo?.links?.(actions, data, base);  // demo: files ship with the page
+            window.solanumDemo?.links?.(actions, data, base);  // demo: files ship with the page
             toolbar.append(actions);
             const text = sourceText(data);
             content.replaceChildren(text);
@@ -1057,10 +1057,10 @@
         }
     }
     document.addEventListener('click', event => {
-        const anchor = event.target.closest?.('#chat a.relay-preview-link');
+        const anchor = event.target.closest?.('#chat a.solanum-preview-link');
         if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
         const url = new URL(anchor.href, location.href);
-        if (url.origin !== location.origin || !/(?:^|\/)relay\/documents\/[A-Za-z0-9_-]{43}\/preview$/.test(url.pathname)) return;
+        if (url.origin !== location.origin || !/(?:^|\/)solanum\/documents\/[A-Za-z0-9_-]{43}\/preview$/.test(url.pathname)) return;
         event.preventDefault(); open(anchor);
     });
     // The server emits this marker only for an explicit preview request. Restored
@@ -1068,16 +1068,16 @@
     const opened = new Set();
     const chat = document.querySelector('#chat');
     const discover = () => {
-        for (const anchor of chat.querySelectorAll('a.relay-preview-auto')) {
+        for (const anchor of chat.querySelectorAll('a.solanum-preview-auto')) {
             if (!opened.has(anchor.href)) { opened.add(anchor.href); open(anchor); }
         }
     };
     if (chat) new MutationObserver(discover).observe(chat, {childList: true, subtree: true});
 }
 )();
-(function relayChartPreview(rendererURL) {
-    if (window.relayChartPreviewInstalled || !window.relayCanvas) return;
-    window.relayChartPreviewInstalled = true;
+(function solanumChartPreview(rendererURL) {
+    if (window.solanumChartPreviewInstalled || !window.solanumCanvas) return;
+    window.solanumChartPreviewInstalled = true;
     let renderer;
     const opened = new Set();
     const node = (tag, text, cls) => {
@@ -1139,9 +1139,9 @@
     }
     async function open(anchor) {
         const url = new URL(anchor.href, location.href);
-        if (url.origin !== location.origin || !/(?:^|\/)relay\/charts\/[A-Za-z0-9_-]{43}\/data$/.test(url.pathname)) return;
-        const view = window.relayCanvas.open({kind: 'chart', title: 'Report chart', label: 'Report chart', opener: anchor});
-        const status = node('p', 'Loading chart…', 'relay-document-status');
+        if (url.origin !== location.origin || !/(?:^|\/)solanum\/charts\/[A-Za-z0-9_-]{43}\/data$/.test(url.pathname)) return;
+        const view = window.solanumCanvas.open({kind: 'chart', title: 'Report chart', label: 'Report chart', opener: anchor});
+        const status = node('p', 'Loading chart…', 'solanum-document-status');
         status.setAttribute('role', 'status');
         view.content.append(status);
         try {
@@ -1151,7 +1151,7 @@
             view.signal.throwIfAborted();
             if (data.version !== 1 || !Array.isArray(data.series) || !data.series.length || data.labels.length > 100) throw new Error('Unsupported chart data.');
             view.setTitle(data.title);
-            const controls = node('div', undefined, 'relay-chart-controls');
+            const controls = node('div', undefined, 'solanum-chart-controls');
             const kind = node('select'); kind.setAttribute('aria-label', 'Chart type');
             for (const [value, label] of [['bar', 'Bar chart'], ...(data.temporal ? [['line', 'Line chart']] : [])]) {
                 const option = node('option', label); option.value = value; kind.append(option);
@@ -1172,19 +1172,19 @@
             const kindLabel = node('label', 'View '), measureLabel = node('label', 'Measure ');
             kindLabel.append(kind); measureLabel.append(measures); controls.append(kindLabel, measureLabel);
             view.toolbar.append(controls);
-            const scroll = node('div', undefined, 'relay-chart-scroll');
-            const plot = node('div', undefined, 'relay-chart-plot');
+            const scroll = node('div', undefined, 'solanum-chart-scroll');
+            const plot = node('div', undefined, 'solanum-chart-plot');
             plot.setAttribute('role', 'img');
-            const empty = node('p', 'This measure has no recorded values. Unknown values are not drawn as zero.', 'relay-chart-empty');
+            const empty = node('p', 'This measure has no recorded values. Unknown values are not drawn as zero.', 'solanum-chart-empty');
             empty.hidden = true;
-            const description = node('p', data.description, 'relay-chart-description');
-            const legend = node('ul', undefined, 'relay-chart-legend');
+            const description = node('p', data.description, 'solanum-chart-description');
+            const legend = node('ul', undefined, 'solanum-chart-legend');
             legend.setAttribute('aria-label', 'Chart legend');
-            const caveat = node('p', '', 'relay-chart-note');
-            const freshness = node('p', 'Source: e-Builder warehouse · ' + (data.as_of || 'Refresh time unavailable'), 'relay-chart-note');
+            const caveat = node('p', '', 'solanum-chart-note');
+            const freshness = node('p', 'Source: e-Builder warehouse · ' + (data.as_of || 'Refresh time unavailable'), 'solanum-chart-note');
             const rows = data.source_rows;
-            const coverage = node('p', `${rows} report row${rows === 1 ? '' : 's'} plotted, with the same values as this answer. ${data.expiry}`, 'relay-chart-note');
-            const details = node('details', undefined, 'relay-chart-data');
+            const coverage = node('p', `${rows} report row${rows === 1 ? '' : 's'} plotted, with the same values as this answer. ${data.expiry}`, 'solanum-chart-note');
+            const details = node('details', undefined, 'solanum-chart-data');
             details.append(node('summary', 'View chart data'));
             const table = node('table'); details.append(table);
             scroll.append(description, legend, empty, plot, caveat, freshness, coverage, details);
@@ -1208,7 +1208,7 @@
                 plot.setAttribute('aria-label', title + '. Exact values are in the data table below.');
                 legend.hidden = selected.length < 2;
                 legend.replaceChildren(...selected.map((series, i) => {
-                    const item = node('li'), swatch = node('span', undefined, 'relay-chart-swatch');
+                    const item = node('li'), swatch = node('span', undefined, 'solanum-chart-swatch');
                     swatch.style.backgroundColor = colors[i]; swatch.setAttribute('aria-hidden', 'true');
                     item.append(swatch, node('span', series.label));
                     return item;
@@ -1300,12 +1300,12 @@
         }
     }
     document.addEventListener('click', event => {
-        const anchor = event.target.closest?.('a.relay-chart-link');
+        const anchor = event.target.closest?.('a.solanum-chart-link');
         if (!anchor || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); open(anchor);
     });
     const observer = new MutationObserver(() => {
-        for (const anchor of document.querySelectorAll('#chat a.relay-chart-auto')) {
+        for (const anchor of document.querySelectorAll('#chat a.solanum-chart-auto')) {
             if (opened.has(anchor.href)) continue;
             opened.add(anchor.href); open(anchor);
         }
@@ -1314,8 +1314,8 @@
 }
 )("assets/vendor/plotly-basic.min.js");
 (() => {
-    if (window.relayMobileStarted) return;
-    window.relayMobileStarted = true;
+    if (window.solanumMobileStarted) return;
+    window.solanumMobileStarted = true;
     // Match mobile.css, including short landscape phone windows.
     const compact = matchMedia('(max-width: 768px), (max-width: 950px) and (max-height: 500px)');
     const root = document.documentElement;
@@ -1327,14 +1327,14 @@
         const content = sidebar.querySelector('.sidebar-content');
         const placeholder = input.placeholder;
         const backdrop = document.createElement('button');
-        backdrop.className = 'relay-menu-backdrop';
+        backdrop.className = 'solanum-menu-backdrop';
         backdrop.type = 'button';
         backdrop.tabIndex = -1;
         backdrop.setAttribute('aria-label', 'Close menu');
         backdrop.hidden = true;
         sidebar.closest('gradio-app').append(backdrop);
         input.setAttribute('enterkeyhint', 'send');
-        input.setAttribute('aria-label', 'Ask Relay');
+        input.setAttribute('aria-label', 'Ask Solanum');
         let wasModal = false, opener, returnFocus = true;
         const inerted = new Map();
         const close = (restore = true) => {
@@ -1355,7 +1355,7 @@
                 if (!wasModal) opener = document.activeElement;
                 sidebar.setAttribute('role', 'dialog');
                 sidebar.setAttribute('aria-modal', 'true');
-                sidebar.setAttribute('aria-label', 'Relay menu');
+                sidebar.setAttribute('aria-label', 'Solanum menu');
                 for (const sibling of sidebar.parentElement.children) {
                     if (sibling !== sidebar && !inerted.has(sibling)) {
                         inerted.set(sibling, sibling.inert);
@@ -1426,14 +1426,14 @@
 }
 )();
 ((limit, countFrom) => {
-    if (window.relayComposerStarted) return;
-    window.relayComposerStarted = true;
+    if (window.solanumComposerStarted) return;
+    window.solanumComposerStarted = true;
     // The chat box's own rules, on top of Gradio's textbox:
     // - Send and Stop get names and tooltips.
     // - From countFrom characters a count appears; above the limit the draft stays
     //   whole for editing, but Enter and Send are held (the assistant also refuses it).
-    // - A question sent while Relay is busy is queued and sent once Relay is ready.
-    //   Busy lasts from a send until the app's relay-answer-settled event: an answer
+    // - A question sent while Solanum is busy is queued and sent once Solanum is ready.
+    //   Busy lasts from a send until the app's solanum-answer-settled event: an answer
     //   completed, failed, or finished cancelling after Stop. Without this, Gradio's
     //   take step would empty the box and the question would be silently skipped.
     //   New chat cancels a queued question.
@@ -1461,7 +1461,7 @@
         set(stop, 'title', action);
     };
     const render = () => {
-        const count = $('.relay-composer-count');
+        const count = $('.solanum-composer-count');
         if (!count || !input) return;
         if (queued && !input.value.trim()) {
             setQueued(false);  // Emptying the box cancels the queued question.
@@ -1472,17 +1472,17 @@
         count.dataset.state = state;
         count.textContent = state === 'over' ? `${n.toLocaleString('en-US')} / ${limit} · Shorten your question to send`
             : state ? `${n} / ${limit}` : '';
-        $('#composer')?.classList.toggle('relay-over-limit', state === 'over');
-        const note = $('.relay-composer-note');
-        $('.relay-composer-help')?.classList.toggle('relay-composer-help-active',
+        $('#composer')?.classList.toggle('solanum-over-limit', state === 'over');
+        const note = $('.solanum-composer-note');
+        $('.solanum-composer-help')?.classList.toggle('solanum-composer-help-active',
                                                     Boolean(state || queued || note?.textContent));
         label();
     };
     const note = (text, ms, quiet = false) => {
-        const element = $('.relay-composer-note');
+        const element = $('.solanum-composer-note');
         if (!element) return;
         clearTimeout(noteTimer);
-        element.classList.toggle('relay-composer-note-quiet', quiet);  // Announced, not shown.
+        element.classList.toggle('solanum-composer-note-quiet', quiet);  // Announced, not shown.
         element.replaceChildren(text);
         noteTimer = setTimeout(() => {
             if (!queued) element.replaceChildren();
@@ -1494,31 +1494,31 @@
     // screen readers rather than repeat the text on screen.
     const refuse = () => {
         note(shorten, 6000, true);
-        const count = $('.relay-composer-count');
-        count?.classList.remove('relay-composer-nudge');
+        const count = $('.solanum-composer-count');
+        count?.classList.remove('solanum-composer-nudge');
         void count?.offsetWidth;  // Restart the animation on repeated attempts.
-        count?.classList.add('relay-composer-nudge');
+        count?.classList.add('solanum-composer-nudge');
     };
     const showQueued = () => {
-        const element = $('.relay-composer-note');
+        const element = $('.solanum-composer-note');
         if (!element) return;
         const cancel = document.createElement('button');
         cancel.type = 'button';
-        cancel.className = 'relay-composer-cancel';
+        cancel.className = 'solanum-composer-cancel';
         cancel.textContent = 'Cancel';
         cancel.addEventListener('click', () => {
             setQueued(false);
             input?.focus({preventScroll: true});
         });
         element.replaceChildren(running() ? 'Queued · sends when this answer finishes'
-                                          : 'Queued · sends when Relay is ready', cancel);
+                                          : 'Queued · sends when Solanum is ready', cancel);
     };
     function setQueued(value) {
         queued = value;
         clearTimeout(noteTimer);
-        $('.relay-composer-note')?.classList.remove('relay-composer-note-quiet');
+        $('.solanum-composer-note')?.classList.remove('solanum-composer-note-quiet');
         if (value) showQueued();
-        else $('.relay-composer-note')?.replaceChildren();
+        else $('.solanum-composer-note')?.replaceChildren();
         render();
     }
     const userRows = () => document.querySelectorAll('#chat .message-row.user-row').length;
@@ -1585,7 +1585,7 @@
             submitted(input?.value || '');
         }
     }, true);
-    document.addEventListener('relay-answer-settled', () => {
+    document.addEventListener('solanum-answer-settled', () => {
         busy = false;
         clearTimeout(watchdog);
         if (queued) {
@@ -1594,7 +1594,7 @@
         }
         label();
     });
-    document.addEventListener('relay-clear-chat', () => {
+    document.addEventListener('solanum-clear-chat', () => {
         clearTimeout(sendTimer);
         setQueued(false);
     });
@@ -1611,7 +1611,7 @@
             },
         });
         element.addEventListener('input', render);
-        set(element, 'aria-describedby', 'relay-composer-count');
+        set(element, 'aria-describedby', 'solanum-composer-count');
         render();
     };
     let wasRunning = false;
@@ -1636,5 +1636,5 @@
     }
 }
 )(500, 400);
-window.RELAY_DEMO.ready();
+window.SOLANUM_DEMO.ready();
 })();

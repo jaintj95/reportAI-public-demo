@@ -1,14 +1,14 @@
-# Relay: clickable demo
+# Solanum: clickable demo
 
-Relay is a chat assistant for construction project data. People ask questions in plain
-English about budgets, invoices, change orders, contracts and project documents. Relay
+Solanum is a chat assistant for construction project data. People ask questions in plain
+English about budgets, invoices, change orders, contracts and project documents. Solanum
 answers from the project management system's reporting warehouse and from the project's
 own files, and every answer shows where it came from: the SQL behind each table, and
 checked quotations from documents with a preview of the cited page, paragraph or cells.
 
 This is a static copy of the real app's interface. **Every answer is a recording.** The
-answers were recorded from the real Relay app working on a sample e-Builder account with
-three synthetic projects (Relay Demo - Library HVAC, Relay Demo - Science Lab and Relay
+answers were recorded from the real Solanum app working on a sample e-Builder account with
+three synthetic projects (Solanum Demo - Library HVAC, Solanum Demo - Science Lab and Solanum
 Demo - Parking Drainage). Nothing here connects to e-Builder, a database or an AI model.
 Answers play at their recorded speed, progress steps included, with long waits shortened
 to at most 16 seconds. Each answer shows the AI cost it recorded and its time as played here.
